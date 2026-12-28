@@ -20,6 +20,8 @@ DATA = Path(os.getenv("DATA_DIR", str(ROOT / "data")))
 DATA.mkdir(parents=True, exist_ok=True)
 UPLOADS = DATA / "photos"
 UPLOADS.mkdir(exist_ok=True)
+PREVIEWS = DATA / "previews"
+PREVIEWS.mkdir(exist_ok=True)
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "password")
@@ -303,6 +305,42 @@ def update_state():
         return jsonify(result)
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         return jsonify(error=str(exc) if isinstance(exc, ValueError) else "Invalid portfolio data."), 400
+
+@app.get("/photo-preview/<photo_id>/<int:width>")
+def photo_preview(photo_id, width):
+    if width not in (480, 960):
+        abort(404)
+    with connect() as db:
+        state = read_state(db)
+    photo = next((p for p in state["photos"] if p["id"] == photo_id), None)
+    if photo is None or (photo["status"] != "Published" and not authorized()):
+        abort(404)
+    source = photo["src"]
+    if source.startswith("/static/photos/"):
+        original = ROOT / "static" / "photos" / Path(source).name
+    elif source.startswith("/media/"):
+        original = UPLOADS / Path(source).name
+    else:
+        abort(404)
+    if not original.is_file():
+        abort(404)
+    key = hashlib.sha256((source + str(original.stat().st_mtime_ns) + str(width)).encode()).hexdigest()
+    destination = PREVIEWS / (key + ".webp")
+    if not destination.exists():
+        temporary = PREVIEWS / (secrets.token_hex(16) + ".tmp")
+        try:
+            with Image.open(original) as im:
+                im = ImageOps.exif_transpose(im).convert("RGB")
+                im.thumbnail((width, width * 2), Image.Resampling.LANCZOS)
+                im.save(temporary, "WEBP", quality=82, method=4)
+            os.replace(temporary, destination)
+        except (OSError, ValueError, Image.DecompressionBombError):
+            abort(404)
+        finally:
+            temporary.unlink(missing_ok=True)
+    response = send_from_directory(PREVIEWS, destination.name, mimetype="image/webp", conditional=True)
+    response.headers["Cache-Control"] = "private, max-age=0, must-revalidate" if photo["status"] == "Published" else "private, no-store"
+    return response
 
 @app.get("/media/<name>")
 def media(name):
