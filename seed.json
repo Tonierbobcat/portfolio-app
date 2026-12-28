@@ -1,0 +1,111 @@
+{
+  "photos": [
+    {
+      "id": "fog",
+      "caption": "Yoshino, Japan \u2014 2023",
+      "category": "Japan",
+      "likes": 0,
+      "src": "/static/photos/fog.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "portrait",
+      "caption": "Kyoto, Japan \u2014 2022",
+      "category": "Portraits",
+      "likes": 0,
+      "src": "/static/photos/portrait.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "alps",
+      "caption": "Salzkammergut, Austria \u2014 2021",
+      "category": "Austria",
+      "likes": 0,
+      "src": "/static/photos/alps.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "gion",
+      "caption": "Gion, Kyoto \u2014 2023",
+      "category": "Japan",
+      "likes": 0,
+      "src": "/static/photos/gion.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "blossom",
+      "caption": "Nara, Japan \u2014 2023",
+      "category": "Japan",
+      "likes": 0,
+      "src": "/static/photos/blossom.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "lake",
+      "caption": "Attersee, Austria \u2014 2022",
+      "category": "Austria",
+      "likes": 0,
+      "src": "/static/photos/lake.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "man",
+      "caption": "M\u00fchlviertel, Austria \u2014 2020",
+      "category": "Portraits",
+      "likes": 0,
+      "src": "/static/photos/man.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "snow",
+      "caption": "Steiermark, Austria \u2014 2021",
+      "category": "Austria",
+      "likes": 0,
+      "src": "/static/photos/snow.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "train",
+      "caption": "T\u014dkaid\u014d Line, Japan \u2014 2022",
+      "category": "Everyday",
+      "likes": 0,
+      "src": "/static/photos/train.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "sunset",
+      "caption": "Kamakura, Japan \u2014 2023",
+      "category": "Everyday",
+      "likes": 0,
+      "src": "/static/photos/sunset.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "street",
+      "caption": "Kyoto, Japan",
+      "category": "Japan",
+      "likes": 0,
+      "src": "/static/photos/street.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "shadow",
+      "caption": "Spring light, Japan",
+      "category": "Everyday",
+      "likes": 0,
+      "src": "/static/photos/shadow.jpg",
+      "status": "Published"
+    }
+  ],
+  "categories": [
+    "Japan",
+    "Austria",
+    "Everyday",
+    "Portraits"
+  ],
+  "content": {
+    "headline": "Photographs and Films from Places in Between",
+    "intro": "A personal body of work in photography and short film \u2014 quiet observations from Japan, Austria, and elsewhere.",
+    "email": "hello@example.com"
+  }
+}
