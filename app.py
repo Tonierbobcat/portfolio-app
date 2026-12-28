@@ -285,6 +285,9 @@ def update_state():
             if type(settings["contact_enabled"]) is not bool:
                 raise ValueError("Contact visibility must be true or false.")
             content["contact_enabled"] = settings["contact_enabled"]
+            if type(settings["experimental_gallery"]) is not bool:
+                raise ValueError("Experimental gallery visibility must be true or false.")
+            content["experimental_gallery"] = settings["experimental_gallery"]
             content["instagram_url"] = instagram_profile(settings["instagram_url"])
             if not content["site_name"] or not content["headline"] or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", content["email"]):
                 raise ValueError("Invalid title or email.")

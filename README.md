@@ -13,3 +13,5 @@ Local development can run `pip install -r requirements.txt` and `python app.py` 
 ## Updating an existing installation
 
 Run `./update.sh` from the repository. It pulls the configured Git upstream using a fast-forward-only pull, validates the existing Compose configuration, rebuilds the application image, and starts the services. It uses sudo for Docker if necessary. Your local .env and Compose edits are preserved unless Git detects a conflict, in which case the script stops before deploying. Named volumes are preserved.
+
+The adaptive gallery is experimental and disabled by default. Enable it under Admin → Site content → Experimental features, then save content.
