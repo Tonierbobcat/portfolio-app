@@ -9,6 +9,7 @@ import secrets
 import sqlite3
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, send_from_directory, session
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -61,6 +62,24 @@ def initialize():
 DEFAULT_CONTENT = json.loads((ROOT / "seed.json").read_text())["content"]
 OLD_HEADLINE = "Photographs and Films from Places in Between"
 OLD_INTRO = "A personal body of work in photography and short film — quiet observations from Japan, Austria, and elsewhere."
+
+def instagram_profile(value):
+    value = checked_text(value, 500)
+    if not value:
+        return ""
+    if value.startswith("@"):
+        username = value[1:]
+    elif re.fullmatch(r"[A-Za-z0-9._]{1,30}", value):
+        username = value
+    else:
+        candidate = value if "://" in value else "https://" + value
+        parsed = urlsplit(candidate)
+        if parsed.scheme != "https" or parsed.netloc.lower() not in {"instagram.com", "www.instagram.com"}:
+            raise ValueError("Enter an Instagram profile URL or username.")
+        username = parsed.path.strip("/")
+    if not re.fullmatch(r"[A-Za-z0-9._]{1,30}", username):
+        raise ValueError("Enter an Instagram profile URL or username.")
+    return "https://www.instagram.com/" + username + "/"
 
 def normalize_content(content):
     result = {**DEFAULT_CONTENT, **content}
@@ -247,6 +266,7 @@ def update_state():
             if type(settings["films_enabled"]) is not bool:
                 raise ValueError("Films visibility must be true or false.")
             content["films_enabled"] = settings["films_enabled"]
+            content["instagram_url"] = instagram_profile(settings["instagram_url"])
             if not content["site_name"] or not content["headline"] or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", content["email"]):
                 raise ValueError("Invalid title or email.")
             entries = incoming["photos"]
