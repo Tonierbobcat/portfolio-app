@@ -234,7 +234,7 @@ def update_state():
             old = read_state(db, lock=True)
             old_photos = {p["id"]: p for p in old["photos"]}
             categories = incoming["categories"]
-            if not isinstance(categories, list) or not 1 <= len(categories) <= 100:
+            if not isinstance(categories, list) or len(categories) > 100:
                 raise ValueError("Invalid categories.")
             categories = [checked_text(c, 80) for c in categories]
             if len(set(categories)) != len(categories) or not all(categories):
@@ -259,8 +259,12 @@ def update_state():
                     raise ValueError("Invalid or duplicate photograph ID.")
                 seen.add(pid)
                 caption = checked_text(p["caption"], 300)
-                category, status = p["category"], p["status"]
-                if not caption or category not in categories or status not in ("Draft", "Published"):
+                category = checked_text(p["category"], 80)
+                status = p["status"]
+                # A removed category leaves its photographs unclassified.
+                if category not in categories and category in old["categories"]:
+                    category = ""
+                if not caption or (category and category not in categories) or status not in ("Draft", "Published"):
                     raise ValueError("Invalid photo metadata.")
                 source = p["src"]
                 if source.startswith("data:"):
