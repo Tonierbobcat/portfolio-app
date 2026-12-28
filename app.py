@@ -266,6 +266,9 @@ def update_state():
             if type(settings["films_enabled"]) is not bool:
                 raise ValueError("Films visibility must be true or false.")
             content["films_enabled"] = settings["films_enabled"]
+            if type(settings["contact_enabled"]) is not bool:
+                raise ValueError("Contact visibility must be true or false.")
+            content["contact_enabled"] = settings["contact_enabled"]
             content["instagram_url"] = instagram_profile(settings["instagram_url"])
             if not content["site_name"] or not content["headline"] or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", content["email"]):
                 raise ValueError("Invalid title or email.")

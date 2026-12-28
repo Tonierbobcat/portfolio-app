@@ -114,6 +114,7 @@
     "films_enabled": false,
     "about": "I’m a photographer drawn to atmospheric landscapes, everyday details, and the quiet moments in between.",
     "gallery_description": "A selection of analogue photographs from my travels and everyday life.",
-    "instagram_url": ""
+    "instagram_url": "",
+    "contact_enabled": true
   }
 }
