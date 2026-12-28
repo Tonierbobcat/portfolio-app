@@ -58,12 +58,27 @@ def initialize():
         execute(db, "INSERT INTO portfolio(id,payload) VALUES(1,?) ON CONFLICT(id) DO NOTHING",
                 ((ROOT / "seed.json").read_text(),))
 
+DEFAULT_CONTENT = json.loads((ROOT / "seed.json").read_text())["content"]
+OLD_HEADLINE = "Photographs and Films from Places in Between"
+OLD_INTRO = "A personal body of work in photography and short film — quiet observations from Japan, Austria, and elsewhere."
+
+def normalize_content(content):
+    result = {**DEFAULT_CONTENT, **content}
+    if "films_enabled" not in content:
+        if content.get("headline") == OLD_HEADLINE:
+            result["headline"] = DEFAULT_CONTENT["headline"]
+        if content.get("intro") == OLD_INTRO:
+            result["intro"] = DEFAULT_CONTENT["intro"]
+    return result
+
 def read_state(db, lock=False):
     suffix = " FOR UPDATE" if lock and DATABASE_URL else ""
     if lock and not DATABASE_URL:
         execute(db, "BEGIN IMMEDIATE")
     row = execute(db, "SELECT payload FROM portfolio WHERE id=1" + suffix).fetchone()
-    return json.loads(row[0])
+    state = json.loads(row[0])
+    state["content"] = normalize_content(state.get("content", {}))
+    return state
 
 def csrf():
     if "csrf" not in session:
@@ -128,6 +143,8 @@ def index():
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
+    with connect() as db:
+        brand = read_state(db)["content"]
     if request.method == "POST":
         verify_csrf()
         address = hashlib.sha256((request.remote_addr or "unknown").encode()).hexdigest()
@@ -136,12 +153,12 @@ def admin():
             execute(db, "DELETE FROM login_attempts WHERE ts<?", (now - 900,))
             count = execute(db, "SELECT COUNT(*) FROM login_attempts WHERE address=?", (address,)).fetchone()[0]
             if count >= 10:
-                return render_template("login.html", csrf=csrf(), error="Too many attempts. Try again in 15 minutes."), 429
+                return render_template("login.html", content=brand, csrf=csrf(), error="Too many attempts. Try again in 15 minutes."), 429
             valid_password = check_password_hash(PASSWORD_HASH, request.form.get("password", "")[:1024])
             valid_username = hmac.compare_digest(request.form.get("username", ""), ADMIN_USERNAME)
             if not (valid_password and valid_username):
                 execute(db, "INSERT INTO login_attempts(address,ts) VALUES(?,?)", (address, now))
-                return render_template("login.html", csrf=csrf(), error="Invalid username or password."), 401
+                return render_template("login.html", content=brand, csrf=csrf(), error="Invalid username or password."), 401
             execute(db, "DELETE FROM login_attempts WHERE address=?", (address,))
         identity = visitor()
         session.clear()
@@ -151,7 +168,7 @@ def admin():
         csrf()
         return redirect("/admin")
     if not authorized():
-        return render_template("login.html", csrf=csrf(), error="")
+        return render_template("login.html", content=brand, csrf=csrf(), error="")
     with connect() as db:
         state = with_counts(db, read_state(db))
     return render_template("admin.html", state=state, csrf=csrf())
@@ -222,9 +239,15 @@ def update_state():
             categories = [checked_text(c, 80) for c in categories]
             if len(set(categories)) != len(categories) or not all(categories):
                 raise ValueError("Categories must be unique.")
-            content = {key: checked_text(incoming["content"][key], limit) for key, limit in
-                       (("headline", 300), ("intro", 3000), ("email", 254))}
-            if not content["headline"] or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", content["email"]):
+            settings = {**old["content"], **incoming["content"]}
+            content = {key: checked_text(settings[key], limit) for key, limit in
+                       (("site_name", 100), ("tagline", 150), ("admin_label", 100),
+                        ("sidebar_footer", 200), ("headline", 300), ("intro", 3000),
+                        ("email", 254), ("about", 3000), ("gallery_description", 500))}
+            if type(settings["films_enabled"]) is not bool:
+                raise ValueError("Films visibility must be true or false.")
+            content["films_enabled"] = settings["films_enabled"]
+            if not content["site_name"] or not content["headline"] or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", content["email"]):
                 raise ValueError("Invalid title or email.")
             entries = incoming["photos"]
             if not isinstance(entries, list) or len(entries) > 500:

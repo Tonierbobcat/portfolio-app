@@ -2,7 +2,7 @@
   "photos": [
     {
       "id": "fog",
-      "caption": "Yoshino, Japan \u2014 2023",
+      "caption": "Yoshino, Japan — 2023",
       "category": "Japan",
       "likes": 0,
       "src": "/static/photos/fog.jpg",
@@ -10,7 +10,7 @@
     },
     {
       "id": "portrait",
-      "caption": "Kyoto, Japan \u2014 2022",
+      "caption": "Kyoto, Japan — 2022",
       "category": "Portraits",
       "likes": 0,
       "src": "/static/photos/portrait.jpg",
@@ -18,7 +18,7 @@
     },
     {
       "id": "alps",
-      "caption": "Salzkammergut, Austria \u2014 2021",
+      "caption": "Salzkammergut, Austria — 2021",
       "category": "Austria",
       "likes": 0,
       "src": "/static/photos/alps.jpg",
@@ -26,7 +26,7 @@
     },
     {
       "id": "gion",
-      "caption": "Gion, Kyoto \u2014 2023",
+      "caption": "Gion, Kyoto — 2023",
       "category": "Japan",
       "likes": 0,
       "src": "/static/photos/gion.jpg",
@@ -34,7 +34,7 @@
     },
     {
       "id": "blossom",
-      "caption": "Nara, Japan \u2014 2023",
+      "caption": "Nara, Japan — 2023",
       "category": "Japan",
       "likes": 0,
       "src": "/static/photos/blossom.jpg",
@@ -42,7 +42,7 @@
     },
     {
       "id": "lake",
-      "caption": "Attersee, Austria \u2014 2022",
+      "caption": "Attersee, Austria — 2022",
       "category": "Austria",
       "likes": 0,
       "src": "/static/photos/lake.jpg",
@@ -50,7 +50,7 @@
     },
     {
       "id": "man",
-      "caption": "M\u00fchlviertel, Austria \u2014 2020",
+      "caption": "Mühlviertel, Austria — 2020",
       "category": "Portraits",
       "likes": 0,
       "src": "/static/photos/man.jpg",
@@ -58,7 +58,7 @@
     },
     {
       "id": "snow",
-      "caption": "Steiermark, Austria \u2014 2021",
+      "caption": "Steiermark, Austria — 2021",
       "category": "Austria",
       "likes": 0,
       "src": "/static/photos/snow.jpg",
@@ -66,7 +66,7 @@
     },
     {
       "id": "train",
-      "caption": "T\u014dkaid\u014d Line, Japan \u2014 2022",
+      "caption": "Tōkaidō Line, Japan — 2022",
       "category": "Everyday",
       "likes": 0,
       "src": "/static/photos/train.jpg",
@@ -74,7 +74,7 @@
     },
     {
       "id": "sunset",
-      "caption": "Kamakura, Japan \u2014 2023",
+      "caption": "Kamakura, Japan — 2023",
       "category": "Everyday",
       "likes": 0,
       "src": "/static/photos/sunset.jpg",
@@ -104,8 +104,15 @@
     "Portraits"
   ],
   "content": {
-    "headline": "Photographs and Films from Places in Between",
-    "intro": "A personal body of work in photography and short film \u2014 quiet observations from Japan, Austria, and elsewhere.",
-    "email": "hello@example.com"
+    "headline": "Photographs from Places in Between",
+    "intro": "A personal body of work in photography — quiet observations from Japan, Austria, and elsewhere.",
+    "email": "hello@example.com",
+    "site_name": "Emil Kade",
+    "tagline": "Photographer",
+    "admin_label": "Studio admin",
+    "sidebar_footer": "Photography\nTravel",
+    "films_enabled": false,
+    "about": "I’m a photographer drawn to atmospheric landscapes, everyday details, and the quiet moments in between.",
+    "gallery_description": "A selection of analogue photographs from my travels and everyday life."
   }
 }
