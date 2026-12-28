@@ -144,11 +144,25 @@ def headers(response):
         response.headers["Cache-Control"] = "no-store"
     return response
 
+def photo_aspect(photo):
+    source = photo["src"]
+    if source.startswith("/static/photos/"):
+        original = ROOT / "static" / "photos" / Path(source).name
+    elif source.startswith("/media/"):
+        original = UPLOADS / Path(source).name
+    else:
+        return 1.5
+    try:
+        with Image.open(original) as im:
+            return round(im.width / im.height, 5)
+    except (OSError, ValueError, ZeroDivisionError):
+        return 1.5
+
 @app.get("/")
 def index():
     with connect() as db:
         state = read_state(db)
-        photos = [p for p in state["photos"] if p["status"] == "Published"]
+        photos = [dict(p, aspect=photo_aspect(p)) for p in state["photos"] if p["status"] == "Published"]
         counts = engagement(db, photos)
     slots = ["street", "fog", "train", "shadow", "gion", "alps"]
     home = {slot: p for slot in slots for p in photos if p["id"] == slot}
