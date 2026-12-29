@@ -143,7 +143,7 @@ function updateLikes(){document.querySelectorAll('.photo-wrap').forEach(w=>rende
 let pending=new Set();
 document.querySelectorAll('.like').forEach(button=>button.addEventListener('click',async()=>{
  const key=button.dataset.photo;if(!key||pending.has(key))return;pending.add(key);
- try{const r=await fetch('/api/likes/'+encodeURIComponent(key),{method:'POST',headers:{'X-CSRF-Token':{{ csrf|tojson }},'Content-Type':'application/json'},body:JSON.stringify({liked:!(engagement[key]?.liked)})});if(!r.ok)throw Error();engagement[key]=await r.json();updateLikes()}catch{alert('Unable to update this like. Please try again.')}finally{pending.delete(key)}
+ try{const r=await fetch('/api/likes/'+encodeURIComponent(key),{method:'POST',headers:{'X-CSRFToken':{{ csrf_token()|tojson }},'Content-Type':'application/json'},body:JSON.stringify({liked:!(engagement[key]?.liked)})});if(!r.ok)throw Error();engagement[key]=await r.json();updateLikes()}catch{alert('Unable to update this like. Please try again.')}finally{pending.delete(key)}
 }));
 updateLikes();
 function show(){
