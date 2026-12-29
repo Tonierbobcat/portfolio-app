@@ -34,8 +34,8 @@ def upload_image(source):
         raise ValueError("Unsupported image.")
     try:
         raw = base64.b64decode(source.split(",", 1)[1], validate=True)
-        if len(raw) > 5 * 1024 * 1024:
-            raise ValueError("Image exceeds 5 MB.")
+        if len(raw) > 8 * 1024 * 1024:
+            raise ValueError("Image exceeds 8 MB.")
         with Image.open(io.BytesIO(raw)) as im:
             if im.format not in {"JPEG", "PNG", "WEBP"} or im.width * im.height > 30_000_000:
                 raise ValueError("Unsupported or oversized image.")
