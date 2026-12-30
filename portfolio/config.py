@@ -13,6 +13,7 @@ ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "password")
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 ADMIN_SESSION_SECONDS = 3600
+MAX_UPLOAD_MB = 40  # Leave room for base64 encoding and metadata in the 64 MiB request limit.
 
 def configure(app):
     DATA.mkdir(parents=True, exist_ok=True)

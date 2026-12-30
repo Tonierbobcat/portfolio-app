@@ -5,6 +5,7 @@ from flask import Blueprint, jsonify, render_template, request
 from flask_login import current_user, login_required
 
 from .content import checked_text, instagram_profile
+from .config import MAX_UPLOAD_MB
 from .db import connect, execute, read_state
 from .likes import with_counts
 from .photos import upload_image
@@ -18,7 +19,7 @@ def dashboard():
         if not current_user.is_authenticated:
             return render_template("login.html", content=state["content"], error="")
         state = with_counts(db, state)
-    return render_template("admin.html", state=state)
+    return render_template("admin.html", state=state, max_upload_cap=MAX_UPLOAD_MB)
 
 @admin.put("/api/admin/state")
 @login_required
@@ -51,6 +52,10 @@ def update_state():
                 raise ValueError("Experimental gallery visibility must be true or false.")
             content["experimental_gallery"] = settings["experimental_gallery"]
             content["instagram_url"] = instagram_profile(settings["instagram_url"])
+            limit = settings["max_upload_mb"]
+            if type(limit) is not int or not 1 <= limit <= MAX_UPLOAD_MB:
+                raise ValueError(f"Upload limit must be a whole number between 1 and {MAX_UPLOAD_MB} MB.")
+            content["max_upload_mb"] = limit
             if not content["site_name"] or not content["headline"] or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", content["email"]):
                 raise ValueError("Invalid title or email.")
             entries = incoming["photos"]
@@ -72,7 +77,7 @@ def update_state():
                     raise ValueError("Invalid photo metadata.")
                 source = p["src"]
                 if source.startswith("data:"):
-                    source = upload_image(source)
+                    source = upload_image(source, content["max_upload_mb"])
                 elif pid not in old_photos or source != old_photos[pid]["src"]:
                     raise ValueError("Unknown photograph source.")
                 photos.append(dict(id=pid, caption=caption, category=category, status=status, src=source))

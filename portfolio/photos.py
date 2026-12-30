@@ -29,13 +29,17 @@ def photo_aspect(photo):
     except (OSError, ValueError, ZeroDivisionError):
         return 1.5
 
-def upload_image(source):
+def upload_image(source, max_upload_mb):
     if not isinstance(source, str) or not re.match(r"^data:image/(jpeg|png|webp);base64,", source):
         raise ValueError("Unsupported image.")
     try:
-        raw = base64.b64decode(source.split(",", 1)[1], validate=True)
-        if len(raw) > 8 * 1024 * 1024:
-            raise ValueError("Image exceeds 8 MB.")
+        encoded = source.split(",", 1)[1]
+        limit = max_upload_mb * 1024 * 1024
+        if len(encoded) > 4 * ((limit + 2) // 3):
+            raise ValueError(f"Image exceeds {max_upload_mb} MB.")
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) > limit:
+            raise ValueError(f"Image exceeds {max_upload_mb} MB.")
         with Image.open(io.BytesIO(raw)) as im:
             if im.format not in {"JPEG", "PNG", "WEBP"} or im.width * im.height > 30_000_000:
                 raise ValueError("Unsupported or oversized image.")
