@@ -33,3 +33,5 @@ The entry point is `app.py` (Gunicorn still loads `app:app`). The `portfolio/` p
 On the first start after this refactor, the app creates the admin session table automatically. Existing content, photo files, likes, and database tables are retained. Administrators must sign in again; previously issued admin cookies are no longer accepted.
 
 To change the per-photo upload limit, set `MAX_UPLOAD_MB=16` (or another whole number from 1 to 40) in the server’s .env and recreate the portfolio service with `docker compose up -d`. The limit is enforced on the server and displayed in the admin upload dialog.
+
+Public photograph surfaces disable context menus and drag-to-save gestures. Photo routes also reject direct browser navigation requests when the browser provides Fetch Metadata headers. These controls discourage casual saving; browser developer tools, screenshots, and external tools can still access media displayed on a page.

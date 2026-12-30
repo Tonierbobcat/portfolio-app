@@ -6,7 +6,7 @@ import re
 import secrets
 from pathlib import Path
 
-from flask import Blueprint, abort, send_from_directory
+from flask import Blueprint, abort, request, send_from_directory
 from flask_login import current_user
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -15,13 +15,58 @@ from .db import connect, read_state
 
 media = Blueprint("media", __name__)
 
-def photo_aspect(photo):
-    source = photo["src"]
+PHOTO_PATHS = ("/static/photos/", "/media/", "/photo-preview/", "/photo-display/")
+
+
+@media.before_app_request
+def discourage_direct_photo_navigation():
+    # Browsers mark a direct navigation differently from an inline image load.
+    if request.path.startswith(PHOTO_PATHS) and request.headers.get("Sec-Fetch-Dest") in {"document", "frame", "iframe"}:
+        if not current_user.is_authenticated:
+            abort(403)
+
+
+@media.after_app_request
+def photo_response_headers(response):
+    if request.path.startswith(PHOTO_PATHS):
+        response.vary.add("Sec-Fetch-Dest")
+        response.vary.add("Cookie")
+        if response.status_code >= 400:
+            response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def photo_source(source):
     if source.startswith("/static/photos/"):
-        original = ROOT / "static" / "photos" / Path(source).name
-    elif source.startswith("/media/"):
-        original = UPLOADS / Path(source).name
-    else:
+        return ROOT / "static" / "photos" / Path(source).name
+    if source.startswith("/media/"):
+        return UPLOADS / Path(source).name
+    return None
+
+
+def visible_photo(photo_id):
+    with connect() as db:
+        state = read_state(db)
+    photo = next((p for p in state["photos"] if p["id"] == photo_id), None)
+    if photo is None or (photo["status"] != "Published" and not current_user.is_authenticated):
+        abort(404)
+    return photo
+
+
+@media.get("/photo-display/<photo_id>")
+def display_photo(photo_id):
+    photo = visible_photo(photo_id)
+    original = photo_source(photo["src"])
+    if original is None or not original.is_file():
+        abort(404)
+    response = send_from_directory(original.parent, original.name)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+def photo_aspect(photo):
+    original = photo_source(photo["src"])
+    if original is None:
         return 1.5
     try:
         with Image.open(original) as im:
@@ -55,19 +100,10 @@ def upload_image(source, max_upload_mb):
 def photo_preview(photo_id, width):
     if width not in (480, 960):
         abort(404)
-    with connect() as db:
-        state = read_state(db)
-    photo = next((p for p in state["photos"] if p["id"] == photo_id), None)
-    if photo is None or (photo["status"] != "Published" and not current_user.is_authenticated):
-        abort(404)
+    photo = visible_photo(photo_id)
     source = photo["src"]
-    if source.startswith("/static/photos/"):
-        original = ROOT / "static" / "photos" / Path(source).name
-    elif source.startswith("/media/"):
-        original = UPLOADS / Path(source).name
-    else:
-        abort(404)
-    if not original.is_file():
+    original = photo_source(source)
+    if original is None or not original.is_file():
         abort(404)
     key = hashlib.sha256((source + str(original.stat().st_mtime_ns) + str(width)).encode()).hexdigest()
     destination = PREVIEWS / (key + ".webp")
