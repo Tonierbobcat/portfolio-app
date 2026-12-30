@@ -28,6 +28,7 @@ def instagram_profile(value):
 
 def normalize_content(content):
     result = {**DEFAULT_CONTENT, **content}
+    result.pop("max_upload_mb", None)
     if "films_enabled" not in content:
         if content.get("headline") == OLD_HEADLINE:
             result["headline"] = DEFAULT_CONTENT["headline"]

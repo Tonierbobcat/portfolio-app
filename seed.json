@@ -116,7 +116,6 @@
     "gallery_description": "A selection of analogue photographs from my travels and everyday life.",
     "instagram_url": "",
     "contact_enabled": true,
-    "experimental_gallery": false,
-    "max_upload_mb": 8
+    "experimental_gallery": false
   }
 }

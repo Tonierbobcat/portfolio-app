@@ -13,9 +13,15 @@ ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "password")
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 ADMIN_SESSION_SECONDS = 3600
-MAX_UPLOAD_MB = 40  # Leave room for base64 encoding and metadata in the 64 MiB request limit.
+UPLOAD_LIMIT_CAP_MB = 40  # Leave room for base64 encoding and metadata in the 64 MiB request limit.
 
 def configure(app):
+    try:
+        upload_limit = int(os.getenv("MAX_UPLOAD_MB", "8"))
+    except ValueError as exc:
+        raise ValueError("MAX_UPLOAD_MB must be a whole number between 1 and 40.") from exc
+    if not 1 <= upload_limit <= UPLOAD_LIMIT_CAP_MB:
+        raise ValueError(f"MAX_UPLOAD_MB must be between 1 and {UPLOAD_LIMIT_CAP_MB}.")
     DATA.mkdir(parents=True, exist_ok=True)
     UPLOADS.mkdir(exist_ok=True)
     PREVIEWS.mkdir(exist_ok=True)
@@ -33,6 +39,7 @@ def configure(app):
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=ADMIN_SESSION_SECONDS,
         MAX_CONTENT_LENGTH=64 * 1024 * 1024,
+        MAX_UPLOAD_MB=upload_limit,
         WTF_CSRF_TIME_LIMIT=ADMIN_SESSION_SECONDS,
     )
     Image.MAX_IMAGE_PIXELS = 30_000_000
